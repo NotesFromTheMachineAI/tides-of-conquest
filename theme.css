@@ -524,3 +524,117 @@ html.has-save[data-skin="royal"] #startbtn{background:linear-gradient(180deg,#5a
 html[data-skin="royal"] #contbtn small{font-family:var(--body);font-weight:600;text-shadow:0 1px 0 #0d4d10}
 .looks{flex-wrap:wrap}
 .looks button{flex:1 1 30%}
+/* v8.4 */
+/* ---------- How to Play ---------- */
+#howto{display:none;z-index:70;background:rgba(8,6,5,.72)}
+#howto .card{position:relative;width:560px;max-width:96vw;padding:16px 18px 16px;text-align:center}
+#howx{position:absolute;right:10px;top:10px;min-width:38px;min-height:38px;padding:0;font-size:16px}
+.howhead{display:flex;flex-direction:column;align-items:center;gap:1px;margin-bottom:8px}
+.howhead b{font:700 13px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--brass-hi)}
+.hown{font:600 12.5px var(--body);color:var(--ink3)}
+.howpic{border-radius:8px;overflow:hidden;border:1px solid var(--edge);box-shadow:0 0 0 1px var(--rim),0 6px 16px rgba(0,0,0,.4);background:rgba(0,0,0,.25);line-height:0;margin:0 auto 10px;max-width:520px}
+.howpic img{width:100%;height:auto;display:block}
+.howpic.nopic{display:none}
+.howt{font:700 22px/1.15 var(--disp);color:var(--gold);margin:2px 0 6px;letter-spacing:.03em}
+.howb{font:500 16px/1.42 var(--body);color:var(--ink);margin:0 auto 12px;max-width:470px;min-height:68px}
+.howdots{display:flex;gap:7px;justify-content:center;margin-bottom:12px}
+.howdots i{width:9px;height:9px;border-radius:50%;background:var(--ink3);opacity:.45}
+.howdots i.on{background:var(--gold);opacity:1;transform:scale(1.25)}
+.howrow{display:flex;gap:10px;justify-content:center;align-items:stretch}
+.howrow .btn{min-height:46px;min-width:104px;font-size:15px}
+.howrow .big{flex:1;max-width:260px;margin:0;font-size:18px;padding:8px 14px}
+#howbtn{margin:8px 0 0;min-height:40px;font-size:15px}
+#b_help{font-weight:800;min-width:30px}
+html[data-skin="parch"] #howbtn,html[data-skin="royal"] #howbtn{order:-1;margin:2px 0 8px}
+html[data-skin="parch"] #menu .card .howbtn{}
+
+/* ---------- v8.4 phones: sized for a hand, upright first ---------- */
+html body.mob #mtools,html body.mob #log,html body.mob #events{top:calc((var(--toph,96px) + 6px) / var(--uiz))!important}
+html body.mob #players{top:calc((var(--toph,96px) + 6px) / var(--uiz))!important}
+html body.mob #moodline{bottom:calc((var(--both,150px) + 8px) / var(--uiz))!important}
+html body.mob #gstrip{bottom:calc((var(--both,150px) + 46px) / var(--uiz))!important}
+html body.mob #jobs{bottom:calc((var(--both,150px) + 6px) / var(--uiz))!important}
+html body.mob #mtools{flex-wrap:wrap-reverse;align-content:flex-start;max-height:calc((var(--vh) - var(--toph,96px) - var(--both,150px) - 18px) / var(--uiz))}
+html body.mob #mtools button{width:calc(46px / var(--uiz));height:calc(46px / var(--uiz));font-size:calc(23px / var(--uiz))}
+#topx{display:none}
+html body.mob #top .btn{min-height:30px}
+/* upright: two tidy rows of what matters; the arrow opens the full list with labels */
+html body.mob.portrait #top{display:grid;grid-template-columns:repeat(10,1fr);gap:4px 2px;padding:5px 5px 6px;align-items:center;justify-items:stretch}
+html body.mob.portrait #top .res{grid-column:span 2;min-width:0!important;padding:1px 2px!important;gap:4px;justify-content:flex-start;overflow:hidden}
+html body.mob.portrait #top .res .ic{width:27px;height:27px;flex:0 0 27px;font-size:16px}
+html body.mob.portrait #top .res b{font-size:15.5px;white-space:nowrap;letter-spacing:0}
+html body.mob.portrait #top .res small{display:none}
+html body.mob.portrait #top .res:nth-child(7),html body.mob.portrait #top .res:nth-child(9),html body.mob.portrait #top .res:nth-child(10){order:1}
+html body.mob.portrait #top .res:nth-child(11){order:1;grid-column:span 3}
+html body.mob.portrait #top #s_name{font-size:13px;letter-spacing:0;white-space:nowrap}
+html body.mob.portrait #topx{display:block;order:1;grid-column:span 1;min-width:0;padding:0;height:30px;font-size:15px}
+html body.mob.portrait #top .res:nth-child(6),html body.mob.portrait #top .res:nth-child(8),html body.mob.portrait #top #ulk,html body.mob.portrait #top #b_speed,html body.mob.portrait #top #b_snd,html body.mob.portrait #top #b_help{display:none;order:2}
+html body.mob.portrait.topmore #top{grid-template-columns:repeat(2,1fr);gap:5px 8px}
+html body.mob.portrait.topmore #top .res,html body.mob.portrait.topmore #top .res:nth-child(11){grid-column:span 1;order:0;display:flex}
+html body.mob.portrait.topmore #top #ulk{display:flex}
+html body.mob.portrait.topmore #top .res small{display:block;font-size:13px;white-space:nowrap}
+html body.mob.portrait.topmore #top #b_speed,html body.mob.portrait.topmore #top #b_snd,html body.mob.portrait.topmore #top #b_help{display:block;order:3;grid-column:span 1;min-height:36px;font-size:14px}
+html body.mob.portrait.topmore #topx{order:4;grid-column:span 2;height:32px}
+/* messages and cards share the space under the top bar; a card wins */
+html body.mob.portrait #log{left:4px;width:calc((var(--vw) - 66px) / var(--uiz))}
+html body.mob #log div{font-size:13.5px;line-height:1.32}
+html body.mob.portrait #log div:nth-last-child(n+3){display:none}
+html body.mob.portrait.hascards #log{display:none}
+html body.mob.portrait #events{left:4px;right:auto;width:calc((var(--vw) - 66px) / var(--uiz))}
+html body.mob .ecard{font-size:14px}
+html body.mob .ecard .btn{min-height:calc(44px / var(--uiz));padding:6px 16px;font-size:14.5px}
+/* bottom bar: what you picked on top, things to build underneath */
+html body.mob.portrait #bottom{flex-direction:column;gap:5px;padding:6px 6px 7px}
+html body.mob.portrait #selinfo{width:auto;max-height:96px;font-size:13.5px}
+html body.mob.portrait #selinfo:has(.hint){display:none}
+html body.mob #selinfo h3{font-size:16px}
+html body.mob #selinfo .sub{font-size:13.5px}
+html body.mob.portrait #actions{width:100%;flex:none;grid-auto-columns:84px;grid-template-rows:repeat(2,auto);gap:5px}
+html body.mob .act{min-height:72px}
+html body.mob .act .em{font-size:27px;height:30px}
+html body.mob .act .nm{font-size:13px}
+html body.mob .act .cost{font-size:13px}
+/* the menu fills the screen, with buttons a thumb can hit */
+html body.mob.portrait #menu{align-items:flex-start}
+html body.mob.portrait #menu .card{width:calc((var(--vw) - 14px) / var(--uiz));max-width:none;padding:18px 14px 16px;margin:6px auto}
+html body.mob.portrait #menu .mside{display:none}
+html body.mob #menu .card label{font-size:13px}
+html body.mob #menu .card .btn{min-height:calc(44px / var(--uiz));font-size:14.5px;padding:7px 12px}
+html body.mob #menu .card .seg{gap:6px}
+html body.mob #menu .card .seg .btn{flex:1 1 auto}
+html body.mob #menu .card .big{min-height:54px;font-size:20px}
+html body.mob #menu .card #contbtn small{font-size:13px}
+html body.mob #menu .card .subt{font-size:14px}
+html body.mob #menu .card #mxmenu{font-size:13.5px}
+html body.mob #howto .card{width:calc((var(--vw) - 14px) / var(--uiz));max-width:none}
+html body.mob .howb{font-size:15px}
+html body.mob #gstrip .gs{font-size:13.5px;min-height:32px}
+html body.mob #moodline{font-size:13.5px}
+/* small print gets a floor on phones; windows stack in one column */
+html body.mob .dim{font-size:13px}
+html body.mob #pol .pc,html body.mob #exile .pc,html body.mob #pol .mods span,html body.mob .mxdays span{font-size:13px}
+html body.mob #pol .ph{font-size:14px}
+html body.mob #pol .ptabs .dim{display:none}
+html body.mob.portrait #pol .prow{flex-direction:column;gap:0}
+html body.mob.portrait #pol .frow>span:first-child{width:150px}
+html body.mob #pol .btn,html body.mob #mx .btn,html body.mob #exile .btn,html body.mob #jobs .btn,html body.mob #trade .btn{min-height:calc(44px / var(--uiz))}
+html body.mob #pol .ptabs .btn{font-size:14px;padding:6px 12px}
+html body.mob #gstrip .gs{min-height:calc(44px / var(--uiz))}
+html body.mob.portrait #topx{min-width:38px;width:38px;height:34px;flex:0 0 38px}
+html body.mob.portrait #selinfo{max-height:132px}
+html body.mob.portrait #actions:not(:has(.act:nth-child(5))){grid-template-rows:auto}
+html body.mob.portrait #topx{min-width:calc(44px / var(--uiz));width:calc(44px / var(--uiz));height:calc(44px / var(--uiz));flex:0 0 calc(44px / var(--uiz))}
+html body.mob.portrait.topmore #top #b_speed,html body.mob.portrait.topmore #top #b_snd,html body.mob.portrait.topmore #top #b_help{min-height:calc(44px / var(--uiz));min-width:calc(44px / var(--uiz))}
+html body.mob #howx{min-width:calc(44px / var(--uiz));min-height:calc(44px / var(--uiz))}
+html body.mob.portrait #selinfo{overflow-y:auto;-webkit-overflow-scrolling:touch}
+html body.mob.portrait.topmore #topx{height:calc(44px / var(--uiz))}
+html body.mob.portrait #events,html body.mob.portrait #log{top:calc((var(--toph,96px) + 6px) / var(--uiz))!important}
+html body.mob.portrait #events{width:calc((var(--vw) - var(--toolw,58px) - 10px) / var(--uiz))}
+@media (max-width:400px){html body.mob.portrait:not(.topmore) #top .res:has(#r_pop){display:none}}
+html body.mob:not(.portrait) #events{right:calc((var(--toolw,58px) + 6px) / var(--uiz))}
+html body.mob:not(.portrait) #top #b_help{display:none}
+html body.mob #howto .card{max-height:calc((var(--vh) - 12px) / var(--uiz));overflow-y:auto}
+html body.mob:not(.portrait) #howto .card{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);column-gap:16px;align-items:center;align-content:center}
+html body.mob:not(.portrait) #howto .howpic{grid-column:1;grid-row:1 / span 5;margin:0;max-width:none}
+html body.mob:not(.portrait) #howto .howhead,html body.mob:not(.portrait) #howto .howt,html body.mob:not(.portrait) #howto .howb,html body.mob:not(.portrait) #howto .howdots,html body.mob:not(.portrait) #howto .howrow{grid-column:2}
+html body.mob #mx .mxt2{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}

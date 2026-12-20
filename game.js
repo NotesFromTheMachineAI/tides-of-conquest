@@ -22469,7 +22469,7 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
     $("age").textContent = `${m}:${String(s).padStart(2, "0")}`, unlockHud();
     {
       let S2 = season(), L = Math.ceil(seasonLeft());
-      $("s_em").textContent = S2.em, $("s_name").textContent = `${S2.name} \xB7 Year ${yearNo()} ${isNight() ? "\u{1F319}" : "\u2600"}`, $("s_left").textContent = `${dayWord()} \xB7 ${Math.floor(L / 60)}:${String(L % 60).padStart(2, "0")} left`;
+      $("s_em").textContent = S2.em, $("s_name").textContent = m84Short() ? `${S2.name} \xB7 Y${yearNo()}` : `${S2.name} \xB7 Year ${yearNo()} ${isNight() ? "\u{1F319}" : "\u2600"}`, $("s_left").textContent = `${dayWord()} \xB7 ${Math.floor(L / 60)}:${String(L % 60).padStart(2, "0")} left`;
     }
     let jobless = Math.max(0, Math.floor(human.citizens) - human.employed);
     $("r_cit").textContent = `${ppl}/${homesCap(human)}`, $("i_cit").textContent = jobless ? `${jobless} foraging` : "all busy", $("i_cit").className = jobless > 5 ? "neg" : "";
@@ -22547,7 +22547,7 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
       } else ih = `<h3>${sel2.length} selected</h3><div class="sub">` + Object.entries(counts).map(([k, v]) => `${UDEF[k].em} ${v}\xD7 ${UDEF[k].name}`).join("<br>") + "</div>";
       sel2[0].owner === human.id && (ah += '<div class="act" data-a="stop"><span class="ky">X</span><div class="em">\u270B</div><div class="nm">Stop</div></div>', ah += '<div class="act" data-a="amove"><div class="em">\u2694</div><div class="nm">Attack-move</div><div class="cost">then right-click</div></div>', sel2.length === 1 && sel2[0].person && UDEF[sel2[0].type].soldier && human.general !== sel2[0] && (ah += '<div class="act" data-a="mkgen" data-tip="Make this soldier your General: nearby soldiers fight harder and the General sits on your council."><div class="em">\u{1F396}</div><div class="nm">Make General</div></div>'));
     } else {
-      ih = `<h3>${human.townName}</h3><div class="sub">Pick a building below to place it. Free people build it; use \u2795 on the site to pull someone off another job.<br>New people: Town Center, 50 food each.<br><b>P</b> People \xB7 <b>M</b> Town Hall \xB7 <b>H</b> Town Center \xB7 <b>Space</b> pause${unlockLine()}</div>`;
+      ih = `<h3>${human.townName}</h3><div class="sub hint">Pick a building below to place it. Free people build it; use \u2795 on the site to pull someone off another job.<br>New people: Town Center, 50 food each.<br><b>P</b> People \xB7 <b>M</b> Town Hall \xB7 <b>H</b> Town Center \xB7 <b>Space</b> pause${unlockLine()}</div>`;
       {
         let nx71 = nextUnlock();
         for (let k of BUILD_MENU) {
@@ -27795,6 +27795,102 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
     }));
     return { t: Math.round(gameTime), land: hLand, nodes: nodes.filter((n) => n.alive).length, P, ulk: ulkIdx, pace: paceN, bandit: banditYearDone, chain: MX.chain, goals: (MX.goals || []).map((g) => g.id + ":" + Math.floor(goalCur(g)) + "/" + g.need), c: MX.c, wheelAt: MX.wheelAt, league: league.on, stance: JSON.stringify(STANCE), camps: buildings.filter((b) => !b.dead && b.type === "camp").length };
   }
+  var M84 = { toph: 0, both: 0, more: !1 };
+  function m84Short() {
+    return IS_MOBILE && document.body.classList.contains("portrait") && !M84.more;
+  }
+  function m84Layout() {
+    if (!IS_MOBILE) return;
+    let body = document.body.getBoundingClientRect(), st = document.documentElement.style, top = $("top"), bot = $("bottom"), th = top && top.style.display !== "none" ? Math.round(top.getBoundingClientRect().bottom - body.top) : 0, bh = bot && bot.style.display !== "none" ? Math.round(body.bottom - bot.getBoundingClientRect().top) : 0;
+    th !== M84.toph && (M84.toph = th, st.setProperty("--toph", th + "px")), bh !== M84.both && (M84.both = bh, st.setProperty("--both", bh + "px"));
+    let mt = $("mtools"), tw = mt && mt.offsetParent !== null ? Math.round(body.right - mt.getBoundingClientRect().left) : 0;
+    tw !== M84.toolw && (M84.toolw = tw, st.setProperty("--toolw", tw + "px"));
+    let ev = $("events");
+    document.body.classList.toggle("hascards", !!(ev && ev.children.length));
+  }
+  function m84Init() {
+    if (!IS_MOBILE) return;
+    let top = $("top"), x = document.createElement("button");
+    x.id = "topx", x.className = "btn", x.title = "Show details", x.textContent = "\u25BE", x.onclick = (e) => {
+      e.stopPropagation(), M84.more = !M84.more, document.body.classList.toggle("topmore", M84.more), x.textContent = M84.more ? "\u25B4" : "\u25BE", panelDirty = !0, setTimeout(m84Layout, 30);
+    }, top.appendChild(x), setInterval(m84Layout, 400), window.addEventListener("resize", () => setTimeout(m84Layout, 60));
+  }
+  var HOW = { i: 0, open: !1, unpause: !1, base: "" };
+  function howPages() {
+    let m = IS_MOBILE, tap = m ? "Tap" : "Click";
+    return [
+      { k: "town", t: "You are the mayor", b: "Your town starts small: a few people, a house, a well and the Town Center. Keep everyone fed and safe, and help the town grow." },
+      { k: "look", t: "Looking around", b: m ? "Drag with one finger to move the map. Pinch with two fingers to zoom. Tap \u{1F3E0} to jump back to your town." : "Move with W A S D or the arrow keys. Zoom with the mouse wheel. Press H to jump back to your town." },
+      { k: "top", t: "What your town has", b: "The top bar shows food \u{1F356}, water \u{1F4A7}, wood \u{1FAB5}, stone \u{1FAA8} and gold \u{1FA99}. Everyone eats and drinks, so watch food and water first." },
+      { k: "build", t: "Building", b: `${tap} a building in the bottom bar, then ${tap.toLowerCase()} the ground where you want it. Your people walk over and build it.` },
+      { k: "jobs", t: "People and jobs", b: `${tap} a finished building to see who works there. Use \u2795 and \u2796 to add or remove workers. For more people, ${tap.toLowerCase()} the Town Center and bring them in with food. They need beds, so build houses first.` },
+      { k: "goals", t: "Goals and rewards", b: `The goal ${m ? "above the bottom bar" : "at the top"} tells you what to do next. Finish goals to earn gems and chests. ${tap} \u{1F48E} to see them.` },
+      { k: "hall", t: "Town Hall", b: `${tap} \u{1F3DB} to see how happy your people are, pass laws, trade and deal with other towns. If people get too unhappy, they can vote you out.` },
+      { k: "danger", t: "Danger", b: "Bandits and rival towns can attack. Your people defend their homes. Later you can build a Barracks and train soldiers." },
+      { k: "save", t: "Your town is saved", b: `The game saves by itself. Close it whenever you like and ${tap.toLowerCase()} Continue next time.` }
+    ];
+  }
+  function howDraw() {
+    let P = howPages(), p = P[HOW.i], el = $("howto");
+    if (!el) return;
+    let pic = HOW.base + "how-" + p.k + (IS_MOBILE ? "-m" : "-d") + ".jpg";
+    el.querySelector(".howpic").innerHTML = `<img src="${pic}" alt="" onerror="this.parentNode.classList.add('nopic')" onload="this.parentNode.classList.remove('nopic')">`, el.querySelector(".howt").textContent = p.t, el.querySelector(".howb").textContent = p.b, el.querySelector(".hown").textContent = `${HOW.i + 1} of ${P.length}`, el.querySelector(".howdots").innerHTML = P.map((_, i) => `<i class="${i === HOW.i ? "on" : ""}"></i>`).join(""), $("howback").style.visibility = HOW.i ? "visible" : "hidden", $("hownext").textContent = HOW.i === P.length - 1 ? started ? "Back to the game" : "Got it" : "Next";
+  }
+  function howOpen(i) {
+    let el = $("howto");
+    el || (el = document.createElement("div"), el.id = "howto", el.className = "overlay", el.innerHTML = '<div class="card frame"><button class="btn" id="howx" title="Close">\u2715</button><div class="howhead"><span class="hown"></span><b>How to Play</b></div><div class="howpic"></div><h2 class="howt"></h2><p class="howb"></p><div class="howdots"></div><div class="howrow"><button class="btn" id="howback">Back</button><button class="btn big" id="hownext">Next</button></div></div>', document.body.appendChild(el), $("howx").onclick = () => howClose(), $("howback").onclick = () => {
+      HOW.i > 0 && (HOW.i--, howDraw());
+    }, $("hownext").onclick = () => {
+      HOW.i < howPages().length - 1 ? (HOW.i++, howDraw()) : howClose();
+    }, el.addEventListener("pointerdown", (e) => {
+      e.target === el && howClose();
+    })), HOW.i = i || 0, HOW.open = !0, el.style.display = "flex", howDraw(), started && !paused && !gameOver && (togglePause(), HOW.unpause = !0);
+    try {
+      localStorage.setItem("toc_how_seen", "1");
+    } catch {
+    }
+  }
+  function howClose() {
+    let el = $("howto");
+    el && (el.style.display = "none"), HOW.open = !1, HOW.unpause && (HOW.unpause = !1, paused && togglePause());
+  }
+  function howAuto(force) {
+    let seen = !1;
+    try {
+      seen = localStorage.getItem("toc_how_seen") === "1";
+    } catch {
+    }
+    return seen || HOW.open || !force && navigator.webdriver ? !1 : (howOpen(0), !0);
+  }
+  function howInit() {
+    let sb = $("startbtn");
+    if (sb && !$("howbtn")) {
+      let b = document.createElement("button");
+      b.className = "btn", b.id = "howbtn", b.textContent = "\u{1F4DC} How to Play", b.onclick = () => howOpen(0), sb.parentNode.insertBefore(b, sb.nextSibling);
+    }
+    let snd = $("b_snd");
+    if (snd && !$("b_help")) {
+      let b = document.createElement("button");
+      b.className = "btn", b.id = "b_help", b.title = "How to Play", b.textContent = "?", b.onclick = () => howOpen(0), snd.parentNode.insertBefore(b, snd.nextSibling);
+    }
+    window.addEventListener("keydown", (e) => {
+      HOW.open && e.code === "Escape" && (e.stopPropagation(), howClose());
+    }, !0), setInterval(() => {
+      if (IS_MOBILE && !$("howtool")) {
+        let bar = $("mtools");
+        if (bar) {
+          let b = document.createElement("button");
+          b.id = "howtool", b.title = "How to Play", b.textContent = "\u2754", b.onclick = () => howOpen(0), bar.appendChild(b);
+        }
+      }
+      started && !gameOver && gameTime < 20 && !HOW.auto && (HOW.auto = !0, howAuto(!1));
+    }, 600);
+  }
+  try {
+    howInit();
+  } catch (e) {
+    console.error("howto", e);
+  }
   function simulate(dt) {
     if (gameTime += dt, seasonTick(dt), v6Tick(dt), v62T -= dt, v62T <= 0 && (v62T = 1, v62Second()), v64T -= dt, v64T <= 0 && (v64T = 1, v64Second()), v65T -= dt, v65T <= 0) {
       v65T = 1, v65Second(), leagueTick(), paceSecond(), v71Second();
@@ -27947,6 +28043,15 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
     $("loading").style.display = "none", $("menu").style.display = "flex", refreshContinue(), window.__autostart && window.__autostart();
   });
   window.__game = {
+    howOpen,
+    howClose,
+    howAuto,
+    get how() {
+      return HOW;
+    },
+    get m84() {
+      return M84;
+    },
     get sv83() {
       return SV83;
     },
@@ -28116,7 +28221,7 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
     }
   }
   function mobileZoom() {
-    let bw = document.body.clientWidth || innerWidth, bh = document.body.clientHeight || innerHeight, s = Math.min(bw, bh), z = clamp2(s / 560, 0.62, 1);
+    let bw = document.body.clientWidth || innerWidth, bh = document.body.clientHeight || innerHeight, z = innerHeight > innerWidth ? clamp2(bw / 372, 1.07, 1.3) : clamp2(bh / 430, 0.85, 1.12);
     document.documentElement.style.setProperty("--uiz", z.toFixed(3)), document.body.classList.toggle("portrait", innerHeight > innerWidth);
   }
   function mobileInit() {
@@ -28172,7 +28277,13 @@ body.mob.portrait #mtools{top:calc(124px / var(--uiz))}
 #mtools button.on{background:linear-gradient(#c9952f,#9a6c1c)}
 `, document.head.appendChild(css), mobileZoom(), window.addEventListener("resize", () => {
       mobileZoom(), panelDirty = !0, insetsAsk(), setTimeout(insetsAsk, 400);
-    }), insetsAsk(), setTimeout(insetsAsk, 600), setTimeout(insetsAsk, 2500);
+    });
+    try {
+      m84Init();
+    } catch (e) {
+      console.error("m84", e);
+    }
+    insetsAsk(), setTimeout(insetsAsk, 600), setTimeout(insetsAsk, 2500);
     let bar = document.createElement("div");
     bar.id = "mtools";
     let key = (code) => {
@@ -28289,7 +28400,7 @@ body.mob.portrait #mtools{top:calc(124px / var(--uiz))}
       auto = sessionStorage.toc_gfx_note === "1";
     } catch {
     }
-    el.innerHTML = `Graphics: ${GFX_NAMES[gfxLevel]}${auto ? " (changed automatically for this phone)" : ""} \xB7 v8.3` + (boot.note ? `<br><span style="color:#ffcf8a">Last time the game closed during ${BOOT_STEP[boot.note] || boot.note}, so graphics were turned down${gfxLevel >= 2 ? " to the lowest setting" : ""}.</span>` : "");
+    el.innerHTML = `Graphics: ${GFX_NAMES[gfxLevel]}${auto ? " (changed automatically for this phone)" : ""} \xB7 v8.4` + (boot.note ? `<br><span style="color:#ffcf8a">Last time the game closed during ${BOOT_STEP[boot.note] || boot.note}, so graphics were turned down${gfxLevel >= 2 ? " to the lowest setting" : ""}.</span>` : "");
   }
   function bootStart() {
     let go = () => {
@@ -28320,7 +28431,7 @@ body.mob.portrait #mtools{top:calc(124px / var(--uiz))}
       gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
     } catch {
     }
-    return `Graphics: ${GFX_NAMES[gfxLevel]} \xB7 ${gpu} \xB7 ${gl.getParameter(gl.VERSION)} \xB7 buffer ${gl.drawingBufferWidth}x${gl.drawingBufferHeight} \xB7 lost ${gfxLost} \xB7 white ${gfxWhite} \xB7 ok ${gfxGood} \xB7 px ${gfxLast}${gfxErr ? " \xB7 shader: " + gfxErr : ""}${boot.note ? " \xB7 last start died at: " + boot.note : ""}${boot.gone ? " \xB7 web view: " + boot.gone : ""}${boot.exit ? " \xB7 last exits: " + String(boot.exit).slice(0, 700) : ""} \xB7 native ${boot.native ? "yes" : "no"} \xB7 v8.3`;
+    return `Graphics: ${GFX_NAMES[gfxLevel]} \xB7 ${gpu} \xB7 ${gl.getParameter(gl.VERSION)} \xB7 buffer ${gl.drawingBufferWidth}x${gl.drawingBufferHeight} \xB7 lost ${gfxLost} \xB7 white ${gfxWhite} \xB7 ok ${gfxGood} \xB7 px ${gfxLast}${gfxErr ? " \xB7 shader: " + gfxErr : ""}${boot.note ? " \xB7 last start died at: " + boot.note : ""}${boot.gone ? " \xB7 web view: " + boot.gone : ""}${boot.exit ? " \xB7 last exits: " + String(boot.exit).slice(0, 700) : ""} \xB7 native ${boot.native ? "yes" : "no"} \xB7 v8.4`;
   }
   function gfxPanel(force) {
     let el = $("gfxpanel");
