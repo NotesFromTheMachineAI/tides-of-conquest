@@ -638,3 +638,47 @@ html body.mob:not(.portrait) #howto .card{display:grid;grid-template-columns:min
 html body.mob:not(.portrait) #howto .howpic{grid-column:1;grid-row:1 / span 5;margin:0;max-width:none}
 html body.mob:not(.portrait) #howto .howhead,html body.mob:not(.portrait) #howto .howt,html body.mob:not(.portrait) #howto .howb,html body.mob:not(.portrait) #howto .howdots,html body.mob:not(.portrait) #howto .howrow{grid-column:2}
 html body.mob #mx .mxt2{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* v8.5 */
+#away85{display:none;z-index:72;background:rgba(8,6,5,.72)}
+#away85 .card{position:relative;width:440px;max-width:94vw;padding:16px 18px;text-align:center}
+#away85 .howhead span{display:block;font-size:13.5px;opacity:.8}
+.awlist{display:flex;flex-direction:column;gap:6px;margin:12px 0 8px;text-align:left}
+.awrow{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;background:rgba(0,0,0,.24);border:1px solid rgba(255,224,138,.22);font-size:16px}
+.awrow .awi{font-size:22px;width:30px;text-align:center;flex:0 0 30px}
+.awrow b{color:#ffe08a;font-size:18px;min-width:66px}
+.awrow span:last-child{opacity:.9}
+.awnote{font-size:14px;margin:8px 0 12px}
+#away85 .howrow{justify-content:center}
+#away85 .howrow .btn{min-width:180px;min-height:48px;font-size:17px}
+html body.mob #away85 .card{width:calc((var(--vw) - 14px) / var(--uiz));max-width:none}
+.chseals{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
+.chseal{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;background:rgba(0,0,0,.28);border:1px solid rgba(255,224,138,.25);opacity:.5}
+.chseal.got{opacity:1;border-color:#f2c14e;background:rgba(242,193,78,.2)}
+.chseal.cur{opacity:1;box-shadow:0 0 0 2px #f2c14e}
+.chtask{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px}
+.chtask i.box{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,224,138,.65);border-radius:3px;vertical-align:-2px;margin-right:6px}
+.chtask.ok{color:#a9e39f}
+.chtask b{white-space:nowrap}
+.chrw{margin-top:8px;color:#ffe08a;font-size:14.5px}
+.chclaim{display:block;width:100%;margin-top:10px;min-height:46px;font-size:16px}
+.mxc.chnext{opacity:.82;border-style:dashed}
+.gs.chap b,.gs.nx b{margin-left:3px}
+.gs.nx{cursor:pointer}
+html body.mob.portrait #gstrip .gs.lvl{display:none}
+html body.mob #gstrip .gs.chap,html body.mob #gstrip .gs.nx{min-height:calc(44px / var(--uiz));display:inline-flex;align-items:center}
+html body.mob #mx .mxtabs{flex-wrap:wrap}
+#coach85{position:fixed;left:0;top:0;width:0;height:0;z-index:64;pointer-events:none;display:none}
+#coach85 .cbub{position:fixed;max-width:250px;padding:9px 14px 6px;border-radius:12px;background:#fff6dc;color:#3a2410;font-weight:700;font-size:16px;line-height:1.3;border:2px solid #b4332a;box-shadow:0 6px 18px rgba(0,0,0,.45);text-align:center;animation:c85bob 1s ease-in-out infinite}
+#coach85 .cbub .ctxt{display:block}
+#coach85 .cbub i{position:absolute;width:14px;height:14px;background:#fff6dc;border-right:2px solid #b4332a;border-bottom:2px solid #b4332a;margin-left:-7px}
+#coach85 .cbub.up i{bottom:-9px;transform:rotate(45deg)}
+#coach85 .cbub.dn i{top:-9px;transform:rotate(225deg)}
+#coach85 .cskip{display:block;margin:2px auto 0;padding:5px 10px;font:inherit;font-weight:500;font-size:13px;color:#7d1f17;text-decoration:underline;background:none;border:0;pointer-events:auto;cursor:pointer;min-height:30px}
+#coach85 .cring{position:fixed;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid #ffe08a;box-shadow:0 0 0 4px rgba(255,224,138,.3);animation:c85ring 1.2s ease-out infinite}
+@keyframes c85bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes c85ring{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.25);opacity:0}}
+@media (prefers-reduced-motion:reduce){#coach85 .cbub,#coach85 .cring{animation:none}}
+html body.mob.portrait #gstrip{flex-wrap:wrap;justify-content:flex-start;row-gap:5px;left:calc(6px / var(--uiz))!important;right:auto;transform:none;max-width:calc((var(--vw) - var(--toolw,58px) - 14px) / var(--uiz))}
+html body.mob.portrait #gstrip .gbr{display:block;flex-basis:100%;height:0}
+html body.mob:not(.portrait) #gstrip .gs.nx{display:none}
+@media (max-width:400px){html body.mob.portrait #gstrip .gs.gem{display:none}}

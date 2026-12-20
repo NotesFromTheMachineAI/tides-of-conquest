@@ -21811,10 +21811,16 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
   function runElection(p) {
     if (firePowers(p, "election"), p !== human && human && human.exiled && exileElection(p)) return;
     let P = p.pol, share = voteShare(p) + (rnd() - 0.5) * 0.08, exposed2 = !1;
-    P.rigged && (rnd() < 0.35 ? (exposed2 = !0, share -= 0.12) : share += 0.15), share = clamp2(share, 0.02, 0.98);
+    P.rigged && (rnd() < 0.35 ? (exposed2 = !0, share -= 0.12) : share += 0.15), p === human && META && !META.firstWin && (share = Math.max(share, 0.56 + Math.random() * 0.06)), share = clamp2(share, 0.02, 0.98);
     let pct = Math.round(share * 100), rival = P.rival;
     if (P.campaign = 0, P.rigged = !1, P.snap = !1, P.elecT = elecEvery(p), exposed2 && P.mods.push({ label: "Vote-rigging exposed", v: -25, t: 150 }), share >= 0.5) {
-      P.mods.push({ label: "Re-elected", v: 6, t: 60 }), p === human ? log(`\u{1F5F3} You won the election with ${pct}% of the vote!${exposed2 ? " But the vote-rigging was exposed." : ""}`, "#a9e39f") : log(`\u{1F5F3} ${p.name}: Mayor ${P.mayor} re-elected with ${pct}%.`, "#d6c7a6");
+      if (P.mods.push({ label: "Re-elected", v: 6, t: 60 }), p === human)
+        try {
+          e85Win(pct);
+        } catch (e) {
+          console.error("v85", e);
+        }
+      p === human ? log(`\u{1F5F3} You won the election with ${pct}% of the vote!${exposed2 ? " But the vote-rigging was exposed." : ""}`, "#a9e39f") : log(`\u{1F5F3} ${p.name}: Mayor ${P.mayor} re-elected with ${pct}%.`, "#d6c7a6");
       for (let k in rival.backers) players[k] === human && log(`\u{1F4B0} Your candidate ${rival.name} lost in ${p.name}.`, "#ff9d8a");
       P.rival = newRival(p);
     } else p === human ? humanOusted(rival, pct) : replaceMayor(p, rival, pct);
@@ -22405,6 +22411,11 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
       metaStart();
     } catch (e) {
       console.error("crown", e);
+    }
+    try {
+      ch85Reset();
+    } catch (e) {
+      console.error("v85", e);
     }
     terrTick(!0), initFish(), spawnHerds();
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) addRel(i, j, -12 + rnd() * 22);
@@ -27307,10 +27318,12 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
     let need = xpNeed(META.lvl);
     for (let k of ["chests", "shop", "wheel", "perks", "medals"]) tabOpen(k);
     let h = `<div class="gs gem" data-m="${tabOpen("shop") ? "shop" : "goals"}" title="Gems: earned by playing, spent in the Crown shop">\u{1F48E} <b>${META.gems}</b></div><div class="gs lvl" data-m="goals" title="Crown level ${META.lvl}: ${crownTitle()}. ${META.xp}/${need} XP">\u2B50 <b>${META.lvl}</b><i style="width:${Math.round(META.xp / need * 100)}%"></i></div>`;
-    MX.goals.forEach((g, i) => {
+    h += ch85Chip(), MX.goals.forEach((g, i) => {
       let c = goalCur(g);
       h += `<div class="gs goal g${i + 1}" data-m="goals" title="${mesc(goalText(g))}. Reward: ${mesc(rwText(g.rw))}"><span>\u{1F3C1} ${mesc(goalText(g))}</span><b>${goalProg(g)}</b><i style="width:${Math.round(c / g.need * 100)}%"></i></div>`;
-    }), (META.chests.length || wheelReady() || gameTime < MX.boostT || gameTime < MX.shieldT) && (h += '<div class="gbr"></div>'), META.chests.forEach((c) => {
+    });
+    let nx85 = nx85Chip();
+    (nx85 || META.chests.length || wheelReady() || gameTime < MX.boostT || gameTime < MX.shieldT) && (h += '<div class="gbr"></div>'), h += nx85, META.chests.forEach((c) => {
       let l = chestLeft(c);
       h += `<div class="gs ch${l <= 0 ? " rdy" : ""}" data-m="chests" title="${CH[c.k].n}${l <= 0 ? ": ready to open" : ": opens in " + durFmt(l)}">${l <= 0 ? "\u{1F4EC} Open" : "\u{1F4E6} " + durFmt(l)}</div>`;
     }), wheelReady() && (h += '<div class="gs ch rdy" data-m="wheel" title="A free spin of the fair wheel is ready">\u{1F3A1} Spin</div>'), gameTime < MX.boostT && (h += `<div class="gs" data-m="shop" title="Golden hour: production +50%">\u26A1 ${durFmt(MX.boostT - gameTime)}</div>`), gameTime < MX.shieldT && (h += `<div class="gs" data-m="shop" title="Truce: no rival marches on you">\u{1F54A} ${durFmt(MX.shieldT - gameTime)}</div>`), h !== MX.strip && (MX.strip = h, el.innerHTML = h);
@@ -27432,7 +27445,7 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
     let tabs = [["goals", "\u{1F3C1} Goals"], ["chests", "\u{1F4E6} Chests"], ["shop", "\u{1F48E} Shop"], ["perks", "\u23EB Perks"], ["wheel", "\u{1F3A1} Wheel"], ["medals", "\u{1F3C5} Medals"]].filter(([k]) => tabOpen(k));
     tabOpen(MX.tab) || (MX.tab = "goals");
     let rdy = META.chests.filter((c) => chestLeft(c) <= 0).length, h = `<div class="mxh"><div class="mxt">The Crown <span class="dim">\xB7 level ${META.lvl} ${crownTitle()}</span></div><div class="mxg">\u{1F48E} <b>${META.gems}</b></div><button class="btn mxx" data-x="close">\u2716</button></div><div class="mxtabs">` + tabs.map(([k, n]) => `<button class="btn${MX.tab === k ? " on" : ""}" data-x="tab:${k}">${n}${k === "chests" && rdy ? ` <em>${rdy}</em>` : ""}${k === "wheel" && wheelReady() ? " <em>1</em>" : ""}</button>`).join("") + "</div>";
-    if (MX.msg && performance.now() - MX.msgAt < 7e3 && (h += `<div class="mxmsg">${mesc(MX.msg)}</div>`), h += '<div class="mxb">' + ({ goals: mxGoals, chests: mxChests, shop: mxShop, perks: mxPerks, wheel: mxWheel, medals: mxMedals }[MX.tab] || mxGoals)() + '</div><div class="mxfoot dim">Gems are earned by playing. Nothing in this game is sold for real money.</div>', h !== MX.html) {
+    if (MX.msg && performance.now() - MX.msgAt < 7e3 && (h += `<div class="mxmsg">${mesc(MX.msg)}</div>`), h += '<div class="mxb">' + ({ goals: () => mxChapters() + mxGoals(), chests: mxChests, shop: mxShop, perks: mxPerks, wheel: mxWheel, medals: mxMedals }[MX.tab] || mxGoals)() + '</div><div class="mxfoot dim">Gems are earned by playing. Nothing in this game is sold for real money.</div>', h !== MX.html) {
       let sc2 = el.scrollTop;
       MX.html = h, el.innerHTML = h, el.scrollTop = sc2;
     }
@@ -27457,7 +27470,7 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
           });
         } catch {
         }
-      } else a === "open" ? openChest(+v) : a === "rush" ? openChest(+v, !0) : a === "buy" ? shopBuy(v) : a === "perk" ? perkBuy(v) : a === "swap" ? goalSwap(+v) : a === "daily" && dailyClaim(v === "1");
+      } else a === "open" ? openChest(+v) : a === "rush" ? openChest(+v, !0) : a === "buy" ? shopBuy(v) : a === "perk" ? perkBuy(v) : a === "chclaim" ? ch85Claim() : a === "swap" ? goalSwap(+v) : a === "daily" && dailyClaim(v === "1");
     } catch (err) {
       console.error("crown", err);
     }
@@ -27647,6 +27660,10 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
     expand: () => buildings.filter((b) => !b.dead && b.owner === human.id && b.type === "house" && b.upg).length
   };
   function sv83Save(S, W) {
+    try {
+      S.x85 = { v: 85, rates: a85Rates(), caps: a85Caps() };
+    } catch {
+    }
     S.x83 = { ulkIdx, paceN, banditYearDone, league: sv83Props(league, W, null), mx: sv83Props(MX, W, SV83_SKIP_MX), goals: (MX.goals || []).map((g) => sv83Props(g, W, null)) };
   }
   function sv83Load(S) {
@@ -27660,7 +27677,15 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
         let m = /^c(\d+)$/.exec(sg.id || ""), f = null;
         m && CHAIN[+m[1] - 1] ? f = CHAIN[+m[1] - 1]().f : sg.id === "new" && sg.bk ? f = () => cntB(sg.bk) : SV83_GF[sg.id] && (f = SV83_GF[sg.id]), f && MX.goals.length < 3 && MX.goals.push(Object.assign({}, sg, { f }));
       }
-      for (MX.b0 == null && (MX.b0 = buildings.filter((b) => !b.dead && b.owner === human.id).length), MX.lastInput == null && (MX.lastInput = gameTime), MX.tele = { day: dayKey(), mins: 0, firstBuild: null, firstGoal: null, goals: 0, chests: 0, spins: 0, spent: 0, tabs: {}, buys: {}, swaps: 0, idleMax: 0, idleSecs: 0, lvl: META.lvl, end: "left" }, META.tele.push(MX.tele); META.tele.length > 12; ) META.tele.shift();
+      if (MX.b0 == null && (MX.b0 = buildings.filter((b) => !b.dead && b.owner === human.id).length), MX.lastInput == null && (MX.lastInput = gameTime), !MX.chap || !Array.isArray(MX.chap.got)) {
+        SV85_LOADING = !0;
+        try {
+          ch85Reset();
+        } finally {
+          SV85_LOADING = !1;
+        }
+      }
+      for (MX.tele = { day: dayKey(), mins: 0, firstBuild: null, firstGoal: null, goals: 0, chests: 0, spins: 0, spent: 0, tabs: {}, buys: {}, swaps: 0, idleMax: 0, idleSecs: 0, lvl: META.lvl, end: "left" }, META.tele.push(MX.tele); META.tele.length > 12; ) META.tele.shift();
       goalFill(), metaSave();
     } catch (e) {
       console.error("crown", e);
@@ -27749,10 +27774,20 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
     } else run();
   }
   function sv83Loaded(S) {
-    SV83.last = Date.now(), SV83.n = 0, log(`\u{1F3F0} Welcome back. Your town is as you left it (saved ${sv83Ago(Date.now() - (S.when || Date.now()))}).`, "#a9e39f");
+    SV83.last = Date.now(), SV83.n = 0;
+    try {
+      a85Arrive(S);
+    } catch (e) {
+      console.error("away", e);
+    }
+    log(`\u{1F3F0} Welcome back. Your town is as you left it (saved ${sv83Ago(Date.now() - (S.when || Date.now()))}).`, "#a9e39f");
   }
   function sv83Now(why) {
     if (SV83.off || !started || gameOver) return !1;
+    try {
+      a85Flush();
+    } catch {
+    }
     let t0 = performance.now(), ok = saveGame(!0);
     return ok && (SV83.last = Date.now(), SV83.n++, SV83.why = why, SV83.ms = Math.round(performance.now() - t0), SV83.err = ""), ok;
   }
@@ -27824,10 +27859,10 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
       { k: "top", t: "What your town has", b: "The top bar shows food \u{1F356}, water \u{1F4A7}, wood \u{1FAB5}, stone \u{1FAA8} and gold \u{1FA99}. Everyone eats and drinks, so watch food and water first." },
       { k: "build", t: "Building", b: `${tap} a building in the bottom bar, then ${tap.toLowerCase()} the ground where you want it. Your people walk over and build it.` },
       { k: "jobs", t: "People and jobs", b: `${tap} a finished building to see who works there. Use \u2795 and \u2796 to add or remove workers. For more people, ${tap.toLowerCase()} the Town Center and bring them in with food. They need beds, so build houses first.` },
-      { k: "goals", t: "Goals and rewards", b: `The goal ${m ? "above the bottom bar" : "at the top"} tells you what to do next. Finish goals to earn gems and chests. ${tap} \u{1F48E} to see them.` },
+      { k: "goals", t: "Goals and rewards", b: `The goal ${m ? "above the bottom bar" : "at the top"} tells you what to do next. Finish goals and chapters to earn gems and chests. ${tap} \u{1F48E} or \u{1F4D6} to see them.` },
       { k: "hall", t: "Town Hall", b: `${tap} \u{1F3DB} to see how happy your people are, pass laws, trade and deal with other towns. If people get too unhappy, they can vote you out.` },
       { k: "danger", t: "Danger", b: "Bandits and rival towns can attack. Your people defend their homes. Later you can build a Barracks and train soldiers." },
-      { k: "save", t: "Your town is saved", b: `The game saves by itself. Close it whenever you like and ${tap.toLowerCase()} Continue next time.` }
+      { k: "save", t: "Your town is saved", b: `The game saves by itself. Close it whenever you like and ${tap.toLowerCase()} Continue next time. Your people keep working for up to 3 hours while you are away, and nobody attacks while you are gone.` }
     ];
   }
   function howDraw() {
@@ -27883,13 +27918,511 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
           b.id = "howtool", b.title = "How to Play", b.textContent = "\u2754", b.onclick = () => howOpen(0), bar.appendChild(b);
         }
       }
-      started && !gameOver && gameTime < 20 && !HOW.auto && (HOW.auto = !0, howAuto(!1));
+      started && !gameOver && gameTime < 20 && !HOW.auto && (HOW.auto = !0, c85Start(!1));
     }, 600);
   }
   try {
     howInit();
   } catch (e) {
     console.error("howto", e);
+  }
+  var A85 = { capH: 3, eff: 0.4, minAway: 300, pending: null, open: !1, unpause: !1, last: null, rates: null, hist: [] };
+  function a85Track() {
+    if (!human || !human.gathered) return;
+    let H = A85.hist || (A85.hist = []), z = H[H.length - 1];
+    if (z && (z.id !== human.id || gameTime < z.t)) H.length = 0;
+    else if (z && gameTime - z.t < 15) return;
+    for (H.push({ t: gameTime, id: human.id, g: Object.assign({}, human.gathered) }); H.length > 41; ) H.shift();
+  }
+  function a85Rates() {
+    let o = {};
+    if (!human || !human.alive) return o;
+    let H = A85.hist || [], a = H[0], z = H[H.length - 1], span = a && a.id === human.id ? z.t - a.t : 0;
+    if (span < 90) {
+      if (A85.rates) return A85.rates;
+      if (span < 30) {
+        for (let k of RES) o[k] = 0;
+        return o;
+      }
+    }
+    let mil = units.filter((u) => !u.dead && !u.dying && u.owner === human.id && UDEF[u.type].soldier).length, ppl = human.people.length;
+    for (let k of RES) {
+      let inc = ((z.g[k] || 0) - (a.g[k] || 0)) / span * 60;
+      isFinite(inc) || (inc = 0), k === "food" && (inc -= (mil + ppl * rationK(human)) * CIT_EAT * 60), k === "water" && (inc -= (mil + ppl) * CIT_DRINK * 60), o[k] = Math.max(0, Math.round(inc * 10) / 10);
+    }
+    return o;
+  }
+  function a85Caps() {
+    let o = {};
+    if (!human) return o;
+    let n = human.people.length, gran = cntB("granary") > 0 ? 1.5 : 1;
+    for (let k of RES) o[k] = Math.round(k === "food" ? (150 + 40 * n) * gran : 100 + 25 * n);
+    return o;
+  }
+  function a85Calc(when, rates, now2, caps) {
+    now2 = now2 || Date.now();
+    let awayS = Math.max(0, (now2 - (when || now2)) / 1e3), capS = A85.capH * 3600, used = Math.min(awayS, capS), mins = used / 60 * A85.eff, gain = {}, full = [], total = 0;
+    for (let k of RES) {
+      let r = rates && isFinite(rates[k]) ? Math.max(0, rates[k]) : 0, cap = caps && isFinite(caps[k]) ? Math.max(0, caps[k]) : 1 / 0, g = Math.floor(Math.min(r * mins, cap));
+      g > 0 && (gain[k] = g, total += g, r * mins >= cap && full.push(k));
+    }
+    return { awayS, used, capped: awayS >= capS, gain, full, total, workS: used * A85.eff };
+  }
+  function a85Dur(s) {
+    if (s = Math.max(0, Math.round(s)), s < 3600) return Math.max(1, Math.round(s / 60)) + " min";
+    if (s < 172800) {
+      let h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60);
+      return h + " h" + (m ? " " + m + " min" : "");
+    }
+    return Math.round(s / 86400) + " days";
+  }
+  function a85Num(n) {
+    return Math.floor(n).toLocaleString("en-US");
+  }
+  function a85Text(g) {
+    let a = [];
+    for (let k of RES) g && g[k] && a.push(`+${a85Num(g[k])} ${k}`);
+    return a.join(", ");
+  }
+  function a85Arrive(S) {
+    let X = S && S.x85 || {};
+    A85.rates = X.rates || null, A85.hist = [];
+    let R = a85Calc(S && S.when, X.rates, 0, X.caps);
+    if (A85.last = R, R.done = [], R.chests = 0, R.daily = 0, R.awayS < A85.minAway || !human || !human.alive) return R;
+    for (let b of buildings) {
+      if (b.dead || b.owner !== human.id || b.built >= 1 || !(b.jobs > 0)) continue;
+      let t = R.workS, guard = 0;
+      for (; t > 0 && b.built < 1 && guard++ < 2e4; )
+        updateBuilding(b, Math.min(1, t)), t -= 1;
+      b.built >= 1 && R.done.push(BDEF[b.type].name);
+    }
+    try {
+      R.chests = META.chests.filter((c) => chestLeft(c) <= 0).length;
+      let d = dailyState();
+      R.daily = d.due ? d.next : 0;
+    } catch {
+    }
+    return A85.pending = R.total > 0 ? R.gain : null, (R.total > 0 || R.done.length) && log(`\u{1F3F0} While you were away (${a85Dur(R.awayS)}) your people kept working${R.total > 0 ? ": " + a85Text(R.gain) : ""}${R.done.length ? ". Finished: " + R.done.join(", ") : ""}.`, "#a9e39f"), (R.total > 0 || R.done.length || R.chests || R.daily) && setTimeout(() => {
+      try {
+        a85Show(R);
+      } catch (e) {
+        console.error("away", e);
+      }
+    }, IS_MOBILE ? 900 : 300), R;
+  }
+  function a85Show(R) {
+    if (!started || gameOver) return;
+    let el = $("away85");
+    if (!el) {
+      el = document.createElement("div"), el.id = "away85", el.className = "overlay", document.body.appendChild(el);
+      for (let ev of ["pointerdown", "pointerup", "mousedown", "wheel", "contextmenu", "dblclick"]) el.addEventListener(ev, (e) => e.stopPropagation());
+    }
+    let ICON = { food: "\u{1F356}", water: "\u{1F4A7}", wood: "\u{1FAB5}", stone: "\u{1FAA8}", gold: "\u{1FA99}" }, rows = "";
+    for (let k of RES) R.gain[k] && (rows += `<div class="awrow"><span class="awi">${ICON[k]}</span><b>+${a85Num(R.gain[k])}</b><span>${k}${R.full.includes(k) ? " \xB7 storehouse full" : ""}</span></div>`);
+    for (let n of R.done) rows += `<div class="awrow"><span class="awi">\u{1F6E0}</span><b>${mesc(n)}</b><span>finished</span></div>`;
+    R.chests && (rows += `<div class="awrow"><span class="awi">\u{1F4EC}</span><b>${R.chests}</b><span>${R.chests === 1 ? "chest is" : "chests are"} ready to open</span></div>`), R.daily && (rows += `<div class="awrow"><span class="awi">\u{1F381}</span><b>Day ${R.daily}</b><span>reward is waiting</span></div>`);
+    let note = R.full.length ? "A full storehouse stops the work. A bigger town stores more, and a Granary holds half again as much food." : R.capped ? `Your people rest after ${A85.capH} hours without you. Come back sooner and nothing is wasted.` : `Your people keep working for up to ${A85.capH} hours while you are away. Nobody attacks while you are gone.`;
+    el.innerHTML = `<div class="card frame"><div class="howhead"><span>Away for ${a85Dur(R.awayS)}</span><b>While you were away</b></div><div class="awlist">${rows}</div><p class="dim awnote">${note}</p><div class="howrow"><button class="btn big" id="awgo">${R.total > 0 ? "Collect" : "Continue"}</button></div></div>`, el.style.display = "flex", A85.open = !0, started && !paused && !gameOver && (togglePause(), A85.unpause = !0), $("awgo").onclick = () => a85Collect();
+  }
+  function a85Flush() {
+    let g = A85.pending;
+    if (!g || !human) return !1;
+    A85.pending = null;
+    for (let k in g) human.res[k] = (human.res[k] || 0) + g[k];
+    return !0;
+  }
+  function a85Collect() {
+    let had = a85Flush(), el = $("away85");
+    el && (el.style.display = "none"), A85.open = !1, A85.unpause && (A85.unpause = !1, paused && togglePause());
+    try {
+      had && A85.last && (sfx("goal"), fxBuzz(20), fxRes(Object.keys(A85.last.gain)), fxToast("goal", "Collected", a85Text(A85.last.gain)));
+      let C = MX.chap, g = MX.goals && MX.goals[0];
+      C && C.ready ? fxToast("level", `Chapter ${C.i + 1} is complete`, "Open the Crown to claim your reward") : g && fxToast("medal", "Next: " + goalText(g), "Reward: " + rwText(g.rw));
+    } catch {
+    }
+  }
+  var SV85_LOADING = !1;
+  function b85(k) {
+    return BDEF[k] ? BDEF[k].name : k.charAt(0).toUpperCase() + k.slice(1);
+  }
+  var CH85 = [
+    { n: "A Roof and a Well", seal: "\u{1F3E0}", rw: { chest: "wood", gems: 5, xp: 20 }, tasks: [["Build a house", () => cntB("house"), 1, 1], ["Build a farm", () => cntB("farm"), 1, 1], ["Finish a goal", () => MX.c.goals, 1, 1], ["Grow to 6 people", () => human.people.length, 6, 0]] },
+    { n: "Wood and Water", seal: "\u{1FA93}", rw: { chest: "iron", gems: 5, xp: 30 }, tasks: [[`Build a ${b85("lumber")}`, () => cntB("lumber"), 1, 0], ["Build another well", () => cntB("well"), 1, 1], ["Grow to 8 people", () => human.people.length, 8, 0], ["Win an election", () => MX.c.elect || 0, 1, 0]] },
+    { n: "Stone and Game", seal: "\u26CF", rw: { chest: "iron", gems: 8, xp: 40 }, tasks: [[`Build a ${b85("mine")}`, () => cntB("mine"), 1, 0], [`Build a ${b85("hunter")} or a ${b85("dock")}`, () => cntB("hunter") + cntB("dock"), 1, 0], ["Hold 150 stone", () => human.res.stone || 0, 150, 0], ["Grow to 10 people", () => human.people.length, 10, 0]] },
+    { n: "The Forge", seal: "\u2692", rw: { chest: "gilt", gems: 8, xp: 50 }, tasks: [[`Build a ${b85("smithy")}`, () => cntB("smithy"), 1, 0], [`Build a ${b85("mill")}`, () => cntB("mill"), 1, 0], ["Forge 2 weapons", () => (human.res.weapons || 0) + solN(), 2, 0], ["Grow to 12 people", () => human.people.length, 12, 0]] },
+    { n: "Sword and Shield", seal: "\u{1F3F0}", rw: { chest: "iron", gems: 10, xp: 60 }, tasks: [[`Build a ${b85("barracks")}`, () => cntB("barracks"), 1, 0], ["Train 3 soldiers", () => solN(), 3, 0], [`Build a ${b85("tower")}`, () => cntB("tower"), 1, 0], ["Reach 60% approval", () => Math.floor(human.pol.approval), 60, 0]] },
+    { n: "Full Barns", seal: "\u{1F33E}", rw: { chest: "gilt", gems: 10, xp: 70 }, tasks: [[`Build a ${b85("granary")}`, () => cntB("granary"), 1, 0], [`Build a ${b85("sawmill")}`, () => cntB("sawmill"), 1, 0], ["Hold 800 food", () => human.res.food || 0, 800, 0], ["Grow to 15 people", () => human.people.length, 15, 0]] },
+    { n: "Coin and Counsel", seal: "\u{1F6D2}", rw: { chest: "gilt", gems: 12, xp: 80 }, tasks: [[`Build a ${b85("market")}`, () => cntB("market"), 1, 0], [`Build a ${b85("tavern")}`, () => cntB("tavern"), 1, 0], ["Hold 200 gold", () => human.res.gold || 0, 200, 0], ["Hold a festival", () => MX.c.fest || 0, 1, 0]] },
+    { n: "A Year on the Throne", seal: "\u{1F5F3}", rw: { chest: "gilt", gems: 15, xp: 100 }, tasks: [["See out your first year", () => Math.floor(gameTime / 60), 60, 0], ["Win 3 elections", () => MX.c.elect || 0, 3, 0], ["Grow to 18 people", () => human.people.length, 18, 0], ["Open 5 chests", () => MX.c.chests || 0, 5, 0]] },
+    { n: "Walls of Men", seal: "\u{1F3F9}", rw: { chest: "gilt", gems: 15, xp: 120 }, tasks: [["Keep 6 soldiers", () => solN(), 6, 0], [`Build an ${b85("archery")}`, () => cntB("archery"), 1, 0], ["Defeat 10 enemies", () => MX.c.kills || 0, 10, 0], [`Build a ${b85("mason")} or a ${b85("bath")}`, () => cntB("mason") + cntB("bath"), 1, 0]] },
+    { n: "The Crown", seal: "\u{1F451}", rw: { chest: "royal", gems: 30, xp: 200 }, tasks: [["Reach your third year", () => Math.floor(gameTime / 60), 120, 0], ["Grow to 25 people", () => human.people.length, 25, 0], [`Build a ${b85("sanctum")} or a ${b85("fair")}`, () => cntB("sanctum") + cntB("fair"), 1, 0], ["Finish 20 goals", () => MX.c.goals || 0, 20, 0]] }
+  ];
+  function ch85Base(i) {
+    return CH85[i].tasks.map((t) => t[3] ? t[1]() : 0);
+  }
+  function ch85Reset() {
+    SV85_LOADING || (A85.rates = null, A85.hist = []), MX.chap = { i: 0, base: ch85Base(0), got: CH85[0].tasks.map(() => 0), ready: !1 };
+  }
+  function ch85Cur(t, j) {
+    let C = MX.chap;
+    return Math.max(0, Math.min(t[2], t[1]() - (t[3] && C.base[j] || 0)));
+  }
+  function ch85Tick() {
+    let C = MX.chap;
+    if (!C || C.i >= CH85.length || !inGame() || C.ready) return;
+    let T = CH85[C.i].tasks, all = !0;
+    for (let j = 0; j < T.length; j++)
+      C.got[j] || (ch85Cur(T[j], j) >= T[j][2] ? (C.got[j] = 1, log(`\u{1F4D6} Chapter ${C.i + 1}: ${T[j][0]} \u2714 (${C.got.filter(Boolean).length} of ${T.length})`, "#ffe08a")) : all = !1);
+    if (all) {
+      C.ready = !0, log(`\u{1F4D6} Chapter ${C.i + 1} complete: ${CH85[C.i].n}. Claim your reward in the Crown.`, "#ffe08a");
+      try {
+        sfx("levelup"), fxBuzz([30, 40, 30]), fxToast("level", `Chapter ${C.i + 1} complete!`, (IS_MOBILE ? "Tap" : "Click") + " the book to claim your reward"), fxConfetti();
+      } catch {
+      }
+    }
+  }
+  function ch85Rw(rw, i) {
+    let a = [];
+    return rw.chest && a.push(CH[rw.chest].n), rw.gems && a.push(`${rw.gems} gems${(META.chapBest || 0) > i ? " (first time only)" : ""}`), rw.xp && a.push(`${rw.xp} XP`), a.join(" \xB7 ");
+  }
+  function ch85Claim() {
+    let C = MX.chap;
+    if (!C || !C.ready || C.i >= CH85.length || !inGame()) return !1;
+    let K = CH85[C.i], rw = K.rw, first = (META.chapBest || 0) <= C.i;
+    rw.gems && first && addGems(rw.gems), rw.chest && giveChest(rw.chest, `Chapter ${C.i + 1}`, !0, !0), addXp(rw.xp || 0), first && (META.chapBest = C.i + 1), log(`\u{1F4D6} Chapter ${C.i + 1} reward claimed: ${CH[rw.chest].n}${rw.gems && first ? ", " + rw.gems + " gems" : ""}, ${rw.xp} XP.`, "#ffe08a");
+    try {
+      fxConfetti(), fxBuzz(20);
+    } catch {
+    }
+    if (C.i++, C.ready = !1, C.i < CH85.length) {
+      C.base = ch85Base(C.i), C.got = CH85[C.i].tasks.map(() => 0);
+      try {
+        fxToast("medal", `Chapter ${C.i + 1}: ${CH85[C.i].n}`, CH85[C.i].tasks.map((t) => t[0]).slice(0, 2).join(" \xB7 "));
+      } catch {
+      }
+    } else
+      C.base = [], C.got = [], log("\u{1F451} All ten chapters are complete. The islands will remember this reign.", "#ffe08a");
+    return metaSave(), !0;
+  }
+  function ch85Chip() {
+    let C = MX.chap;
+    if (!C || !inGame()) return "";
+    if (C.i >= CH85.length) return '<div class="gs chap" data-m="goals" title="All ten chapters complete">\u{1F4D6} <b>10/10</b></div>';
+    let K = CH85[C.i], n = C.got.filter(Boolean).length;
+    return `<div class="gs chap${C.ready ? " rdy" : ""}" data-m="goals" title="Chapter ${C.i + 1}: ${mesc(K.n)}">\u{1F4D6} <b>${C.ready ? "Claim" : C.i + 1 + " \xB7 " + n + "/" + K.tasks.length}</b></div>`;
+  }
+  function mxChapters() {
+    let C = MX.chap;
+    if (!inGame() || !C) return "";
+    let h = '<div class="chseals">' + CH85.map((K, i) => `<span class="chseal${i < C.i ? " got" : i === C.i ? " cur" : ""}" title="Chapter ${i + 1}: ${mesc(K.n)}">${i <= C.i ? K.seal : "\u{1F50F}"}</span>`).join("") + "</div>";
+    if (C.i >= CH85.length) h += '<div class="mxc"><b>\u{1F4D6} All ten chapters are complete.</b><div class="dim">Goals, chests and medals carry on for as long as you rule.</div></div>';
+    else {
+      let K = CH85[C.i];
+      if (h += `<div class="mxc chcur"><b>\u{1F4D6} Chapter ${C.i + 1} of ${CH85.length}: ${mesc(K.n)}</b>` + K.tasks.map((t, j) => {
+        let c = C.got[j] ? t[2] : ch85Cur(t, j);
+        return `<div class="chtask${C.got[j] ? " ok" : ""}"><span>${C.got[j] ? "\u2705" : '<i class="box"></i>'} ${mesc(t[0])}</span><b>${fmtG(c)}/${fmtG(t[2])}</b></div>`;
+      }).join("") + `<div class="chrw">Reward: ${ch85Rw(K.rw, C.i)}</div>` + (C.ready ? '<button class="btn big chclaim" data-x="chclaim">Claim reward</button>' : "") + "</div>", C.i + 1 < CH85.length) {
+        let N2 = CH85[C.i + 1];
+        h += `<div class="mxc chnext"><b>\u{1F50F} Next: Chapter ${C.i + 2}: ${mesc(N2.n)}</b><div class="dim">${N2.tasks.map((t) => mesc(t[0])).join(" \xB7 ")}</div><div class="chrw">Reward: ${ch85Rw(N2.rw, C.i + 1)}</div></div>`;
+      }
+    }
+    let r = a85Rates(), per = RES.filter((k) => r[k] * 60 * A85.eff >= 5).map((k) => `+${a85Num(Math.round(r[k] * 60 * A85.eff / 5) * 5)} ${k}`).join(", ");
+    return h += `<p class="dim">\u23F3 While you are away your people keep working for up to ${A85.capH} hours or until the storehouses are full${per ? ` (about ${per} an hour at today's pace)` : ""}. Nobody attacks while you are gone.</p>`, h;
+  }
+  function nx85List() {
+    let L = [];
+    if (!inGame()) return L;
+    for (let b of buildings) {
+      if (b.dead || b.owner !== human.id || b.built >= 1 || !(b.jobs > 0)) continue;
+      let def = BDEF[b.type], rate = Math.pow(b.jobs, 0.8) * (b.workMult || 1) * (human.alarm ? 0.5 : 1) * metaBuild() * (act(human, "build_fast") ? 1.25 : 1) / def.build;
+      rate > 0 && L.push({ k: "b", em: def.em, s: (1 - b.built) / rate, t: def.name, long: `${def.name} will be finished` });
+    }
+    for (let c of META.chests) {
+      let l = chestLeft(c);
+      l > 0 && L.push({ k: "c", s: l, t: CH[c.k].n, long: `${CH[c.k].n} opens` });
+    }
+    let nu = nextUnlock();
+    if (nu && nu.keys && nu.keys.length) {
+      let nm = BDEF[nu.keys[0]] ? BDEF[nu.keys[0]].name : "New building";
+      L.push({ k: "u", em: "\u{1F513}", s: nu.t - gameTime, t: `New: ${nm}${nu.keys.length > 1 ? " +" + (nu.keys.length - 1) : ""}`, long: `New buildings arrive: ${nu.keys.map((x) => BDEF[x] ? BDEF[x].name : x).join(", ")}` });
+    }
+    let P = human.pol;
+    return P && isFinite(P.elecT) && P.elecT > 0 && L.push({ k: "e", em: "\u{1F5F3}", s: P.elecT, t: "Election", long: "The next election" }), L.sort((a, b) => a.s - b.s), L;
+  }
+  function nx85Chip() {
+    let L = nx85List().filter((x2) => x2.k !== "c");
+    if (!L.length) return "";
+    let x = L[0], tm = x.s >= 3600 ? durFmt(x.s) : tfmt(x.s);
+    return `<div class="gs nx" data-m="goals" title="${mesc(x.long)} in ${durFmt(x.s)}">${IS_MOBILE ? x.em + " " : "\u23F3 " + mesc(x.t) + " "}<b>${tm}</b></div>`;
+  }
+  function e85Win(pct) {
+    if (MX.c && (MX.c.elect = (MX.c.elect || 0) + 1), META.firstWin)
+      try {
+        fxToast("goal", "Re-elected!", `${pct}% of the vote`);
+      } catch {
+      }
+    else {
+      META.firstWin = 1, giveChest("wood", "your first election", !0, !0), addGems(5), addXp(20), metaSave();
+      try {
+        sfx("levelup"), fxBuzz([30, 40, 30]), fxToast("level", "You won your first election!", `${pct}% of the vote \xB7 Wooden chest and 5 gems`), fxConfetti();
+      } catch {
+      }
+    }
+  }
+  var C85 = { on: !1, i: 0, t0: 0, h0: 0, f0: 0, steps: 0, el: null, force: !1 };
+  function c85N(t) {
+    let n = 0;
+    for (let b of buildings) !b.dead && b.owner === human.id && b.type === t && n++;
+    return n;
+  }
+  function c85Vis(el) {
+    return el && el.offsetParent !== null ? el : null;
+  }
+  function c85Act(a) {
+    return c85Vis(document.querySelector(`#actions .act[data-a="${a}"]`));
+  }
+  function c85Tool(sym) {
+    let bar = $("mtools");
+    if (!bar) return null;
+    for (let b of bar.children) if ((b.textContent || "").includes(sym) && b.offsetParent !== null) return b;
+    return null;
+  }
+  function c85Spot(type) {
+    let now2 = performance.now(), K = C85.spot;
+    if (K && K.type === type && now2 - K.at < 900) return K.p;
+    let p = null;
+    try {
+      let tc = tcOf(human), s = BDEF[type].size || 1, fits = (cx, cz) => {
+        try {
+          return !!canPlace(human, type, cx, cz).ok;
+        } catch {
+          return !1;
+        }
+      }, second = null;
+      for (let r = 2 + s; r <= 16 && !p; r++) for (let k = 0; k < 20 && !p; k++) {
+        let a = k / 20 * 6.2832 + r * 0.7, cx = Math.round(tc.cx + Math.cos(a) * r), cz = Math.round(tc.cz + Math.sin(a) * r);
+        if (!fits(cx, cz)) continue;
+        let c = bCenter(cx, cz, s), q = screenOf(c.x, Math.max(0, heightAt(c.x, c.z)), c.z), e = document.elementFromPoint(q[0], q[1]);
+        !e || e.id !== "gl" || q[0] < 30 || q[0] > innerWidth - 30 || (fits(cx + 1, cz) && fits(cx - 1, cz) && fits(cx, cz + 1) && fits(cx, cz - 1) ? p = { x: q[0], y: q[1] } : second || (second = { x: q[0], y: q[1] }));
+      }
+      p = p || second;
+    } catch {
+      p = null;
+    }
+    return C85.spot = { type, at: now2, p }, p;
+  }
+  function c85Steps() {
+    let T = IS_MOBILE ? "Tap" : "Click", t = T.toLowerCase(), dwell = () => performance.now() - C85.t0 > 7e3;
+    return [
+      { say: `${T} House`, at: () => c85Act("build:house"), ok: () => placing === "house" || c85N("house") > C85.h0 },
+      { say: `${T} the ground near your town`, at: () => "map", spot: "house", ok: () => c85N("house") > C85.h0 },
+      { say: `Good! Now ${t} Farm`, at: () => c85Act("build:farm"), ok: () => placing === "farm" || c85N("farm") > C85.f0 },
+      { say: `${T} open ground for the farm`, at: () => "map", spot: "farm", ok: () => c85N("farm") > C85.f0 },
+      { say: `${T} here to see your people's mood`, at: () => IS_MOBILE ? c85Tool("\u{1F3DB}") : c85Vis($("polbtn")), ok: () => polOpen },
+      { say: "Close this window", at: () => {
+        let p = $("pol");
+        return polOpen && p ? c85Vis(p.querySelector('[data-p="close"]')) : null;
+      }, ok: () => !polOpen, quick: 1 },
+      { say: `${T} the gem for goals and rewards`, at: () => c85Vis(IS_MOBILE ? $("mxbtn") : document.querySelector("#gstrip .gem")), ok: () => MX.open },
+      { say: "Chapters and goals pay rewards", at: () => c85Vis(document.querySelector("#mx .chcur b")), ok: () => !MX.open || dwell(), quick: 1 },
+      { say: `Stuck later? ${T} the question mark`, at: () => c85Vis($(IS_MOBILE ? "howtool" : "b_help")), ok: dwell, quick: 1 }
+    ];
+  }
+  function c85Start(force) {
+    return C85.on ? !0 : !force && (navigator.webdriver || META.coach === 1) || !inGame() || gameTime > 300 ? !1 : (Object.assign(C85, { on: !0, i: 0, t0: performance.now(), h0: c85N("house"), f0: c85N("farm"), steps: 0, force: !!force }), !0);
+  }
+  function c85End() {
+    C85.on && (C85.on = !1, C85.el && (C85.el.style.display = "none"), C85.force || (META.coach = 1, metaSave()), MX.tele && (MX.tele.coach = C85.steps));
+  }
+  function c85Draw() {
+    if (!C85.on) return;
+    if (!inGame() || gameTime > 900) return c85End();
+    let S = c85Steps(), now2 = performance.now(), guard = 0;
+    for (; C85.i < S.length && guard++ < 12; ) {
+      let done = !1;
+      try {
+        done = !!S[C85.i].ok();
+      } catch {
+        done = !0;
+      }
+      if (!done) break;
+      C85.i++, C85.steps++, C85.t0 = now2;
+    }
+    if (C85.i >= S.length) return c85End();
+    let st = S[C85.i];
+    if (now2 - C85.t0 > (st.quick ? 2e4 : 5e4)) {
+      C85.i++, C85.t0 = now2;
+      return;
+    }
+    let el = C85.el;
+    if (!el) {
+      el = C85.el = document.createElement("div"), el.id = "coach85", el.innerHTML = '<div class="cring"></div><div class="cbub"><span class="ctxt"></span><button class="cskip" type="button">Skip tips</button><i></i></div>', document.body.appendChild(el);
+      let sk = el.querySelector(".cskip");
+      for (let ev of ["pointerdown", "mousedown", "pointerup"]) sk.addEventListener(ev, (e) => e.stopPropagation());
+      sk.addEventListener("click", (e) => {
+        e.stopPropagation(), c85End();
+      });
+    }
+    let tg = null;
+    try {
+      tg = st.at();
+    } catch {
+    }
+    if (!tg || HOW.open || A85.open || paused && !polOpen && !MX.open || $("menu").style.display !== "none") {
+      el.style.display = "none";
+      return;
+    }
+    let W = innerWidth, H = innerHeight, ring = el.querySelector(".cring"), bub = el.querySelector(".cbub"), arr = bub.querySelector("i"), R;
+    if (tg === "map") {
+      let tb = $("top").getBoundingClientRect(), bb = $("bottom").getBoundingClientRect(), sp = st.spot ? c85Spot(st.spot) : null, x = sp ? sp.x : W * (IS_MOBILE ? 0.3 : 0.62), y = sp ? sp.y : tb.bottom + (bb.top - tb.bottom) * (IS_MOBILE ? 0.62 : 0.6);
+      R = { left: x - 30, right: x + 30, top: y - 30, bottom: y + 30 }, ring.style.display = "block", ring.style.left = x + "px", ring.style.top = y + "px";
+    } else
+      R = tg.getBoundingClientRect(), ring.style.display = "none";
+    el.style.display = "block";
+    let tx = el.querySelector(".ctxt");
+    tx.textContent !== st.say && (tx.textContent = st.say);
+    let bw = bub.offsetWidth || 200, bh = bub.offsetHeight || 60, cx = (R.left + R.right) / 2, above = R.top - bh - 18 > 4, left = Math.max(8, Math.min(W - bw - 8, cx - bw / 2)), top = above ? R.top - bh - 16 : Math.min(H - bh - 8, R.bottom + 16);
+    bub.style.left = left + "px", bub.style.top = top + "px", bub.className = "cbub " + (above ? "up" : "dn"), arr.style.left = Math.max(16, Math.min(bw - 16, cx - left)) + "px";
+  }
+  var N85 = { ids: [8501, 8510, 8511, 8512, 8513, 8520, 8521, 8530, 8531, 8532, 8540, 8541, 8542], plan: [], err: "", asked: !1, sent: 0 };
+  function n85Native() {
+    try {
+      let C = window.Capacitor;
+      return !!(C && C.nativePromise && (!C.isNativePlatform || C.isNativePlatform()));
+    } catch {
+      return !1;
+    }
+  }
+  function n85Call(m, o) {
+    return n85Native() ? window.Capacitor.nativePromise("LocalNotifications", m, o || {}) : Promise.reject(new Error("not the Android app"));
+  }
+  function n85At(now2, days, hh, mm2) {
+    let d = new Date(now2);
+    return d.setDate(d.getDate() + days), d.setHours(hh, mm2, 0, 0), d.getTime();
+  }
+  function n85Plan(now2) {
+    now2 = now2 || Date.now();
+    let out = [], live = !!(started && human && human.alive && !gameOver);
+    if (!(live || !!sv83Peek())) return out;
+    let town = live && (human.townName || human.name) || "Your town", capS = A85.capH * 3600, add = (id, at, title, body) => {
+      at - now2 > 6e4 && out.push({ id, at, title, body });
+    };
+    if (live) {
+      let soon = 1 / 0, bn = "";
+      for (let x of nx85List()) x.k === "b" && x.s / A85.eff < soon && (soon = x.s / A85.eff, bn = x.t);
+      soon <= capS && add(8501, now2 + soon * 1e3 + 3e4, `${bn} is finished`, `Your builders in ${town} are waiting for orders.`);
+      let r = a85Rates();
+      if (RES.some((k2) => r[k2] > 0)) {
+        let cp = a85Caps(), fullS = 0;
+        for (let k2 of RES) r[k2] > 0 && (fullS = Math.max(fullS, cp[k2] / (r[k2] * A85.eff) * 60));
+        fullS = Math.max(600, Math.min(capS, fullS)), fullS > 5400 && add(8520, now2 + 36e5, `${town} has been busy`, `About ${a85Text(a85Calc(now2 - 36e5, r, now2, cp).gain)} is waiting for you.`), add(8521, now2 + fullS * 1e3, "Your storehouses are full", `${a85Text(a85Calc(now2 - fullS * 1e3, r, now2, cp).gain)} to collect. Your people have stopped working.`);
+      }
+    }
+    META.chests.slice(0, 4).forEach((c, i) => {
+      let l = chestLeft(c);
+      l > 0 && add(8510 + i, now2 + l * 1e3 + 5e3, `${CH[c.k].n} is ready`, "Open it and see what is inside.");
+    }), dailyState().due ? add(8532, now2 + 4 * 36e5, "Your daily reward is waiting", "Gems are waiting in the Crown.") : (add(8530, n85At(now2, 1, 9, 0), `Day ${META.streak + 1} reward is ready`, META.streak >= 1 ? `Keep your ${META.streak}-day streak going.` : "Gems are waiting in the Crown."), META.streak >= 2 && add(8531, n85At(now2, 1, 19, 30), `Your ${META.streak}-day streak ends tonight`, "Open the game before midnight to keep it.")), add(8540, now2 + 24 * 36e5, `${town} misses its mayor`, "The storehouses are full and your people are waiting."), add(8541, now2 + 72 * 36e5, "Your rivals are growing", `${town} is still yours. Take it back in hand.`), add(8542, now2 + 7 * 864e5, "Your throne is waiting", `${town} has kept your seat for a week.`);
+    let k = 0;
+    for (let p of out) {
+      let h = new Date(p.at).getHours();
+      (h >= 22 || h < 8) && (p.at = n85At(p.at, h >= 22 ? 1 : 0, 8, 5 + k++));
+    }
+    return out.sort((a, b) => a.at - b.at), out;
+  }
+  function n85Off() {
+    n85Native() && (n85Call("cancel", { notifications: N85.ids.map((id) => ({ id })) }).catch(() => {
+    }), n85Call("removeAllDeliveredNotifications").catch(() => {
+    }));
+  }
+  function n85On() {
+    let plan = [];
+    try {
+      plan = n85Plan();
+    } catch (e) {
+      N85.err = String(e);
+    }
+    return N85.plan = plan, !n85Native() || !plan.length || n85Call("schedule", { notifications: plan.map((p) => ({ id: p.id, title: p.title, body: p.body, smallIcon: "ic_stat_tides", iconColor: "#B4332A", schedule: { at: new Date(p.at).toISOString(), allowWhileIdle: !0 } })) }).then(() => {
+      N85.sent++;
+    }, (e) => {
+      N85.err = String(e && e.message || e);
+    }), plan;
+  }
+  function n85Keep() {
+    if (!n85Native() || document.hidden || !started || gameOver) return [];
+    let plan = [];
+    try {
+      let now2 = Date.now();
+      plan = n85Plan(now2).filter((p) => p.id >= 8520 && p.at - now2 >= 6e5);
+    } catch (e) {
+      return N85.err = String(e), [];
+    }
+    return n85Call("cancel", { notifications: N85.ids.map((id) => ({ id })) }).catch(() => {
+    }).then(() => {
+      if (plan.length) return n85Call("schedule", { notifications: plan.map((p) => ({ id: p.id, title: p.title, body: p.body, smallIcon: "ic_stat_tides", iconColor: "#B4332A", schedule: { at: new Date(p.at).toISOString(), allowWhileIdle: !0 } })) });
+    }).catch((e) => {
+      N85.err = String(e && e.message || e);
+    }), N85.kept = plan.length, plan;
+  }
+  function n85Ask() {
+    N85.asked || !n85Native() || (N85.asked = !0, n85Call("checkPermissions").then((r) => {
+      if (r && r.display && r.display !== "granted" && r.display !== "denied") return n85Call("requestPermissions");
+    }).catch((e) => {
+      N85.err = String(e && e.message || e);
+    }));
+  }
+  function v85Second() {
+    !started || !human || gameOver || !MX.c || ((!MX.chap || !Array.isArray(MX.chap.got)) && ch85Reset(), a85Track(), ch85Tick(), !N85.asked && inGame() && (MX.c.goals >= 1 || gameTime > 240) && n85Ask());
+  }
+  function v85Init() {
+    setInterval(() => {
+      try {
+        c85Draw();
+      } catch (e) {
+        console.error("coach", e);
+      }
+    }, 250), document.addEventListener("visibilitychange", () => {
+      try {
+        document.hidden ? n85On() : n85Off();
+      } catch {
+      }
+    }), window.addEventListener("pagehide", () => {
+      try {
+        n85On();
+      } catch {
+      }
+    });
+    for (let tgt of [document, window])
+      tgt.addEventListener("pause", () => {
+        try {
+          n85On();
+        } catch {
+        }
+      }), tgt.addEventListener("resume", () => {
+        try {
+          n85Off();
+        } catch {
+        }
+      });
+    setInterval(() => {
+      try {
+        n85Keep();
+      } catch {
+      }
+    }, 3e5), setTimeout(() => {
+      try {
+        n85Keep();
+      } catch {
+      }
+    }, 9e4);
+    try {
+      n85Off();
+    } catch {
+    }
+  }
+  try {
+    v85Init();
+  } catch (e) {
+    console.error("v85", e);
   }
   function simulate(dt) {
     if (gameTime += dt, seasonTick(dt), v6Tick(dt), v62T -= dt, v62T <= 0 && (v62T = 1, v62Second()), v64T -= dt, v64T <= 0 && (v64T = 1, v64Second()), v65T -= dt, v65T <= 0) {
@@ -27898,6 +28431,11 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
         metaSecond();
       } catch (e) {
         console.error("crown", e);
+      }
+      try {
+        v85Second();
+      } catch (e) {
+        console.error("v85", e);
       }
     }
     if (animalTick(dt), jobT -= dt, jobT <= 0) {
@@ -28043,6 +28581,39 @@ void main() {`).replace("#include <map_fragment>", `#include <map_fragment>
     $("loading").style.display = "none", $("menu").style.display = "flex", refreshContinue(), window.__autostart && window.__autostart();
   });
   window.__game = {
+    get a85() {
+      return A85;
+    },
+    a85Rates,
+    a85Caps,
+    a85Calc,
+    a85Arrive,
+    a85Show,
+    a85Collect,
+    a85Flush,
+    get ch85() {
+      return MX.chap;
+    },
+    get CH85() {
+      return CH85;
+    },
+    ch85Tick,
+    ch85Claim,
+    ch85Reset,
+    nx85List,
+    n85Plan,
+    n85On,
+    n85Keep,
+    get n85() {
+      return N85;
+    },
+    get c85() {
+      return C85;
+    },
+    c85Start,
+    c85End,
+    c85Steps,
+    e85Win,
     howOpen,
     howClose,
     howAuto,
@@ -28400,7 +28971,7 @@ body.mob.portrait #mtools{top:calc(124px / var(--uiz))}
       auto = sessionStorage.toc_gfx_note === "1";
     } catch {
     }
-    el.innerHTML = `Graphics: ${GFX_NAMES[gfxLevel]}${auto ? " (changed automatically for this phone)" : ""} \xB7 v8.4` + (boot.note ? `<br><span style="color:#ffcf8a">Last time the game closed during ${BOOT_STEP[boot.note] || boot.note}, so graphics were turned down${gfxLevel >= 2 ? " to the lowest setting" : ""}.</span>` : "");
+    el.innerHTML = `Graphics: ${GFX_NAMES[gfxLevel]}${auto ? " (changed automatically for this phone)" : ""} \xB7 v8.5` + (boot.note ? `<br><span style="color:#ffcf8a">Last time the game closed during ${BOOT_STEP[boot.note] || boot.note}, so graphics were turned down${gfxLevel >= 2 ? " to the lowest setting" : ""}.</span>` : "");
   }
   function bootStart() {
     let go = () => {
@@ -28431,7 +29002,7 @@ body.mob.portrait #mtools{top:calc(124px / var(--uiz))}
       gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
     } catch {
     }
-    return `Graphics: ${GFX_NAMES[gfxLevel]} \xB7 ${gpu} \xB7 ${gl.getParameter(gl.VERSION)} \xB7 buffer ${gl.drawingBufferWidth}x${gl.drawingBufferHeight} \xB7 lost ${gfxLost} \xB7 white ${gfxWhite} \xB7 ok ${gfxGood} \xB7 px ${gfxLast}${gfxErr ? " \xB7 shader: " + gfxErr : ""}${boot.note ? " \xB7 last start died at: " + boot.note : ""}${boot.gone ? " \xB7 web view: " + boot.gone : ""}${boot.exit ? " \xB7 last exits: " + String(boot.exit).slice(0, 700) : ""} \xB7 native ${boot.native ? "yes" : "no"} \xB7 v8.4`;
+    return `Graphics: ${GFX_NAMES[gfxLevel]} \xB7 ${gpu} \xB7 ${gl.getParameter(gl.VERSION)} \xB7 buffer ${gl.drawingBufferWidth}x${gl.drawingBufferHeight} \xB7 lost ${gfxLost} \xB7 white ${gfxWhite} \xB7 ok ${gfxGood} \xB7 px ${gfxLast}${gfxErr ? " \xB7 shader: " + gfxErr : ""}${boot.note ? " \xB7 last start died at: " + boot.note : ""}${boot.gone ? " \xB7 web view: " + boot.gone : ""}${boot.exit ? " \xB7 last exits: " + String(boot.exit).slice(0, 700) : ""} \xB7 native ${boot.native ? "yes" : "no"} \xB7 v8.5`;
   }
   function gfxPanel(force) {
     let el = $("gfxpanel");
