@@ -1,0 +1,7 @@
+Icons: game-icons.net, by Lorc, Delapouite and the other game-icons.net contributors
+(full author list: https://game-icons.net/about.html#authors).
+Available on https://game-icons.net under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
+Packed here into the "TocIcons" font; a few simple shapes (plus, minus, check, cross, pause, faces) are our own.
+Fonts: Cinzel (Natanael Gama) and Alegreya Sans (Juan Pablo del Peral, Huerta Tipografica), SIL Open Font License 1.1.
+
+Lilita One (SIL Open Font License 1.1) and Fredoka (SIL Open Font License 1.1), from the Fontsource packages. See LICENSE-LilitaOne.txt and LICENSE-Fredoka.txt.
